@@ -1,12 +1,27 @@
 <template>
   <section class="page">
     <header class="page-head">
+      <p class="eyebrow">实验室 · CRUD</p>
       <h1>CRUD · 关联 · 软删除</h1>
       <p class="lede">
         文章属于用户（1-N），文章与标签多对多。删除是软删除：列表里消失，库里留
         deletedAt。
       </p>
     </header>
+
+    <DocCallout title="对照说明书第 4～6 章" tone="dumb">
+      <p>
+        列表走 <code>GET /articles</code>（@Public + QueryBuilder）。创建走
+        <code>POST /articles</code>（要 JWT）。软删走
+        <code>DELETE /articles/:id</code> → <code>softRemove</code> 写
+        <code>deletedAt</code>。
+      </p>
+    </DocCallout>
+
+    <CodeBlock
+      label="前端调用示意"
+      :code="snippet"
+    />
 
     <el-card>
       <template #header>筛选 / 分页 / 排序</template>
@@ -87,6 +102,8 @@
         />
       </div>
     </el-card>
+
+    <DocPager />
   </section>
 </template>
 
@@ -95,33 +112,53 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { http } from '../api/http'
 import { useAuthStore } from '../stores/auth'
+import CodeBlock from '../components/doc/CodeBlock.vue'
+import DocCallout from '../components/doc/DocCallout.vue'
+import DocPager from '../components/doc/DocPager.vue'
+import type {
+  ArticleForm,
+  ArticleListQuery,
+  ArticlePageResult,
+} from '../types/article'
+
+const snippet = `// 列表（公开）
+await http.get('/articles', { params: { page: 1, keyword: 'nest' } })
+
+// 创建（需登录）
+await http.post('/articles', { title, content, tagNames: ['nestjs'] })
+
+// 软删除（需登录）
+await http.delete('/articles/' + id)`
 
 const auth = useAuthStore()
 
-const query = reactive({
+/** 列表筛选 / 分页 / 排序 */
+const query = reactive<ArticleListQuery>({
   page: 1,
   pageSize: 5,
   keyword: '',
   sortBy: 'createdAt',
-  sortOrder: 'DESC' as 'ASC' | 'DESC',
+  sortOrder: 'DESC',
 })
 
-const form = reactive({
+/** 新建文章表单 */
+const form = reactive<ArticleForm>({
   title: '我的第一篇 Nest 文章',
   content: '前端同学写的后端练习内容',
 })
+/** 标签输入（逗号分隔，提交时再拆成数组） */
 const tagInput = ref('nestjs,mysql')
 
-const page = ref({
-  items: [] as Array<Record<string, unknown>>,
+/** 当前页列表数据 */
+const page = ref<ArticlePageResult>({
+  items: [],
   total: 0,
 })
 
 async function load() {
-  const data = (await http.get('/articles', { params: query })) as {
-    items: Array<Record<string, unknown>>
-    total: number
-  }
+  const data = (await http.get('/articles', {
+    params: query,
+  })) as ArticlePageResult
   page.value = { items: data.items, total: data.total }
 }
 

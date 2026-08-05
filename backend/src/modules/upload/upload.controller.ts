@@ -10,6 +10,22 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 
+/** 上传成功后返回给前端的结构 */
+export type UploadResult = {
+  /** 用户原始文件名 */
+  originalName: string;
+  /** 服务器落盘后的文件名（防冲突已重命名） */
+  filename: string;
+  /** 字节大小 */
+  size: number;
+  /** MIME 类型，如 image/png */
+  mimetype: string;
+  /** 可通过静态目录访问的相对 URL */
+  url: string;
+  /** 教学提示文案 */
+  tip: string;
+};
+
 const uploadDir = join(process.cwd(), 'uploads');
 if (!existsSync(uploadDir)) mkdirSync(uploadDir, { recursive: true });
 
@@ -39,7 +55,7 @@ export class UploadController {
       limits: { fileSize: 2 * 1024 * 1024 },
     }),
   )
-  upload(@UploadedFile() file: Express.Multer.File) {
+  upload(@UploadedFile() file: Express.Multer.File): UploadResult {
     return {
       originalName: file.originalname,
       filename: file.filename,

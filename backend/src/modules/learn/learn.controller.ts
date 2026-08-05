@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../../common/decorators/public.decorator';
 
 /**
- * 给前端学习页消费的「能力清单」——不依赖业务表。
+ * 给前端说明书 / 能力地图消费的元数据。
  */
 @ApiTags('learn')
 @Controller('learn')
@@ -17,13 +17,58 @@ export class LearnController {
         backend: 'NestJS + TypeORM + MySQL',
         docs: 'Swagger UI → /docs',
       },
+      curriculum: [
+        {
+          step: 1,
+          path: '/guide/big-picture',
+          title: '一张图看懂全链路',
+          focus: '前端从不直连数据库；中间永远是 HTTP API',
+        },
+        {
+          step: 2,
+          path: '/guide/frontend',
+          title: '前端怎么发出请求',
+          focus: 'http.ts 拦截器 + Vite /api 代理',
+        },
+        {
+          step: 3,
+          path: '/guide/backend-gate',
+          title: '请求怎么进 Nest',
+          focus: 'prefix / ValidationPipe / JwtAuthGuard / Interceptor',
+        },
+        {
+          step: 4,
+          path: '/guide/write-api',
+          title: '后端怎么写接口',
+          focus: 'Controller → DTO → Service',
+        },
+        {
+          step: 5,
+          path: '/guide/mysql',
+          title: '后端怎么跟 MySQL 说话',
+          focus: 'Entity / Repository / QueryBuilder / 事务 / 软删',
+        },
+        {
+          step: 6,
+          path: '/guide/end-to-end',
+          title: '从头跟到尾',
+          focus: '用创建文章把六站串起来并可实操',
+        },
+        {
+          step: 7,
+          path: '/guide/senior-scenarios',
+          title: '后端资深场景与方案',
+          focus:
+            '幂等、并发、越权、N+1、深分页、软删唯一键、批量语义、上传安全、鉴权续期、超卖、缓存、副作用、限流（偏服务端）',
+        },
+      ],
       concepts: [
         {
           id: 'architecture',
           title: '分层架构',
           summary:
             'Module 组织功能 → Controller 收请求 → Service 写业务 → Entity 映射表',
-          vueAnalogy: '有点像「页面/组件调 API，composables 管逻辑」的后端版',
+          vueAnalogy: '有点像「页面调 API，composables 管逻辑」的后端版',
           endpoints: ['GET /api/learn/capabilities'],
         },
         {
@@ -32,7 +77,11 @@ export class LearnController {
           summary:
             '密码 bcrypt 哈希入库；登录签发 JWT；后续请求 Authorization: Bearer …',
           vueAnalogy: '类似前端把 token 存 localStorage，axios 拦截器自动带上',
-          endpoints: ['POST /api/auth/register', 'POST /api/auth/login', 'GET /api/users/me'],
+          endpoints: [
+            'POST /api/auth/register',
+            'POST /api/auth/login',
+            'GET /api/users/me',
+          ],
         },
         {
           id: 'validation',
@@ -85,8 +134,7 @@ export class LearnController {
         {
           id: 'cross-cutting',
           title: '拦截器 / 过滤器 / 守卫',
-          summary:
-            '统一响应包装、异常格式、全局 JWT Guard + @Public 放行',
+          summary: '统一响应包装、异常格式、全局 JWT Guard + @Public 放行',
           vueAnalogy: '像 axios 响应拦截 + 路由守卫，但是跑在服务端',
           endpoints: ['对比带/不带 token 的请求'],
         },

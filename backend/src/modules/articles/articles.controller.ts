@@ -19,6 +19,7 @@ import {
 import { PageQueryDto } from '../../common/dto/page-query.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import type { AuthRequestUser } from '../auth/jwt.strategy';
 
 @ApiTags('articles')
 @ApiBearerAuth()
@@ -29,7 +30,7 @@ export class ArticlesController {
   @Post()
   create(
     @Body() dto: CreateArticleDto,
-    @CurrentUser() user: { userId: number },
+    @CurrentUser() user: AuthRequestUser,
   ) {
     return this.articlesService.create(dto, user.userId);
   }
@@ -38,7 +39,7 @@ export class ArticlesController {
   @Post('batch')
   batchCreate(
     @Body() dto: BatchCreateArticlesDto,
-    @CurrentUser() user: { userId: number },
+    @CurrentUser() user: AuthRequestUser,
   ) {
     return this.articlesService.createManyInTransaction(
       dto.items,

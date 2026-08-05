@@ -1,5 +1,6 @@
 <script setup lang="ts">
 defineProps<{
+  /** 问候标题文案 */
   msg: string
 }>()
 </script>

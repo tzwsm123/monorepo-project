@@ -1,12 +1,23 @@
 <template>
   <section class="page">
     <header class="page-head">
-      <h1>鉴权：注册 / 登录 / JWT</h1>
+      <p class="eyebrow">实验室 · 鉴权</p>
+      <h1>注册 / 登录 / JWT</h1>
       <p class="lede">
         密码不会明文存库（bcrypt）。登录后拿到 accessToken，之后请求头带
         <code>Authorization: Bearer …</code>
       </p>
     </header>
+
+    <DocCallout title="你在练哪一段路径？" tone="dumb">
+      <p>
+        前端 <code>auth.login</code> → <code>POST /api/auth/login</code> → AuthService
+        查 users 表、比对 bcrypt → 签发 JWT → 前端存 localStorage → 之后每次请求自动带
+        Bearer。
+      </p>
+    </DocCallout>
+
+    <CodeBlock label="链路示意" :code="flowCode" />
 
     <div class="two-col">
       <el-card>
@@ -48,6 +59,8 @@
       <el-button @click="fetchMe" :disabled="!auth.isLogin">GET /users/me</el-button>
       <pre class="code-block">{{ meJson }}</pre>
     </el-card>
+
+    <DocPager />
   </section>
 </template>
 
@@ -56,17 +69,43 @@ import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { http } from '../api/http'
 import { useAuthStore } from '../stores/auth'
+import CodeBlock from '../components/doc/CodeBlock.vue'
+import DocCallout from '../components/doc/DocCallout.vue'
+import DocPager from '../components/doc/DocPager.vue'
+
+const flowCode = `POST /api/auth/login { username, password }
+  → AuthService.validateUser（查 MySQL users + bcrypt.compare）
+  → jwt.sign → { accessToken, user }
+  → 前端 persist(token) → 之后 http 拦截器自动带 Authorization`
 
 const auth = useAuthStore()
 const loading = ref(false)
 const meJson = ref('尚未请求')
 
-const reg = reactive({
+/** 注册表单字段 */
+type RegisterForm = {
+  /** 用户名 */
+  username: string
+  /** 邮箱 */
+  email: string
+  /** 明文密码 */
+  password: string
+}
+
+/** 登录表单字段 */
+type LoginForm = {
+  /** 用户名 */
+  username: string
+  /** 明文密码 */
+  password: string
+}
+
+const reg = reactive<RegisterForm>({
   username: 'alice',
   email: 'alice@example.com',
   password: '123456',
 })
-const loginForm = reactive({
+const loginForm = reactive<LoginForm>({
   username: 'alice',
   password: '123456',
 })

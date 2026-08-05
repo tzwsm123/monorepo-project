@@ -1,6 +1,24 @@
-# Nest 学习台 — Vue3 × NestJS × MySQL
+# 全栈线路图 — Vue3 × NestJS × MySQL
 
-面向**前端开发者**学习后端：用 Vue3 操控台演示 NestJS + MySQL 的常见能力。
+把「前端点按钮 → 后端接口 → MySQL 落库」整条线讲明白的**文档型学习项目**。面向只会前端的同学，按章节顺序读，每步都有示例代码，读完可进实验室实操。
+
+## 怎么学
+
+1. 启动前后端（见下方）
+2. 打开 http://localhost:5173
+3. **左侧按说明书顺序读第 0～7 章**（别跳）
+4. 再进「动手实验室」点鉴权 / CRUD / 事务 / 上传
+
+| 章 | 你搞懂什么 |
+|----|------------|
+| 开场 | 项目目标与总路线 |
+| 1 全链路地图 | 六站路径、目录对照、请求/响应长什么样 |
+| 2 前端发请求 | `http.ts`、拦截器、Vite `/api` 代理 |
+| 3 后端接客 | `main.ts`、Guard、Pipe、统一响应 |
+| 4 写接口 | Controller / DTO / Service 怎么拆 |
+| 5 连 MySQL | Entity、Repository、SQL 示意、事务、软删 |
+| 6 跟一遍 | 创建文章全链路 + 页面内实操 |
+| 7 后端资深场景 | 幂等、并发、越权、超卖、缓存、限流等服务端坑与方案 |
 
 ## 技术栈
 
@@ -8,54 +26,19 @@
 |----|------|
 | 前端 | Vue 3、Vue Router、Pinia、Axios、Element Plus、Vite |
 | 后端 | NestJS、TypeORM、JWT、Swagger、Multer |
-| 数据库 | MySQL 8（Docker Compose） |
-
-## 你会摸到的后端能力
-
-1. **分层架构**：Module / Controller / Service / Entity / DTO  
-2. **鉴权**：注册登录、bcrypt、JWT Guard、`@Public`  
-3. **校验**：ValidationPipe + class-validator  
-4. **CRUD**：文章增删改查  
-5. **分页 / 筛选 / 排序**：QueryBuilder  
-6. **表关系**：用户 1-N 文章，文章 N-M 标签  
-7. **软删除**：`DeleteDateColumn`  
-8. **事务**：批量创建文章  
-9. **文件上传**：multipart → 本地 `uploads`  
-10. **横切**：统一响应包装、异常过滤器、Swagger 文档  
+| 数据库 | MySQL 8 |
 
 ## 启动
 
-### 1. 准备 MySQL
+### 1. MySQL
 
-本机已检测到 MySQL 服务时，在 `backend/.env` 填入你的账号密码，例如：
-
-```env
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=你的密码
-DB_NAME=nest_learning
-```
-
-然后手动建库（任一客户端执行）：
+本机 MySQL：在 `backend/.env` 填账号密码，并确保库存在：
 
 ```sql
 CREATE DATABASE IF NOT EXISTS nest_learning DEFAULT CHARACTER SET utf8mb4;
 ```
 
-若已安装 Docker Desktop，也可用：
-
-```bash
-docker compose up -d
-```
-
-默认账号见 `docker-compose.yml`（`nest` / `nest123`）。
-
-可用脚本探测并初始化（需密码匹配）：
-
-```bash
-npm run init:db
-```
+有 Docker 也可用：`docker compose up -d`（账号见 `docker-compose.yml`）。
 
 ### 2. 后端
 
@@ -78,25 +61,16 @@ npm run dev
 
 打开：http://localhost:5173  
 
-## 推荐学习路径
-
-1. 首页「能做什么」看能力地图  
-2. 「分层架构」理解请求怎么走到 MySQL  
-3. 「鉴权 JWT」注册账号  
-4. 「CRUD / 关联 / 软删」写文章、打标签、删除  
-5. 「事务批量」「文件上传」补齐常见后端场景  
-6. 打开 Swagger 对照接口定义  
-
 ## 目录
 
 ```
-learning project/
-├── docker-compose.yml
-├── backend/          # NestJS API
-└── frontend/         # Vue3 学习台
+├── frontend/src/views/guide/   # 说明书章节（带示例代码）
+├── frontend/src/views/         # 实验室页面
+├── frontend/src/api/http.ts    # 前端请求统一入口
+└── backend/src/modules/        # Nest 业务模块（对照说明书）
 ```
 
 ## 说明
 
-- `synchronize: true` 仅适合学习（自动建表）。上线请改 migration。  
-- JWT Secret、数据库密码见 `backend/.env`，勿提交真实生产密钥。  
+- `synchronize: true` 仅适合学习。上线请改 migration。  
+- 密钥与数据库密码见 `backend/.env`，勿提交真实生产配置。  
