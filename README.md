@@ -1,114 +1,102 @@
-# Learning Project — React + Spring Boot
+# Nest 学习台 — Vue3 × NestJS × MySQL
 
-前后端分离的基础脚手架，用一套 Todo CRUD 演示完整联调流程。
+面向**前端开发者**学习后端：用 Vue3 操控台演示 NestJS + MySQL 的常见能力。
 
 ## 技术栈
 
-### 前端 `frontend/`
-| 技术 | 用途 |
-|------|------|
-| React 19 | UI 框架 |
-| TypeScript | 类型安全 |
-| Vite 8 | 构建与开发服务器 |
-| React Router | 路由 |
-| Axios | HTTP 请求 |
+| 层 | 技术 |
+|----|------|
+| 前端 | Vue 3、Vue Router、Pinia、Axios、Element Plus、Vite |
+| 后端 | NestJS、TypeORM、JWT、Swagger、Multer |
+| 数据库 | MySQL 8（Docker Compose） |
 
-### 后端 `backend/`
-| 技术 | 用途 |
-|------|------|
-| Java 17 | 运行时 |
-| Spring Boot 3.3 | 应用框架 |
-| Spring Web | REST API |
-| Spring Data JPA | 数据访问 |
-| H2 | 内存数据库（开箱即用） |
-| Validation | 请求参数校验 |
-| Lombok | 减少样板代码 |
-| SpringDoc OpenAPI | Swagger 接口文档 |
+## 你会摸到的后端能力
 
-## 项目结构
+1. **分层架构**：Module / Controller / Service / Entity / DTO  
+2. **鉴权**：注册登录、bcrypt、JWT Guard、`@Public`  
+3. **校验**：ValidationPipe + class-validator  
+4. **CRUD**：文章增删改查  
+5. **分页 / 筛选 / 排序**：QueryBuilder  
+6. **表关系**：用户 1-N 文章，文章 N-M 标签  
+7. **软删除**：`DeleteDateColumn`  
+8. **事务**：批量创建文章  
+9. **文件上传**：multipart → 本地 `uploads`  
+10. **横切**：统一响应包装、异常过滤器、Swagger 文档  
 
-```
-learning project/
-├── frontend/                 # React 前端
-│   └── src/
-│       ├── api/              # Axios 封装
-│       ├── components/       # UI 组件
-│       ├── hooks/            # 业务 Hook
-│       ├── pages/            # 页面
-│       └── types/            # TS 类型
-└── backend/                  # Spring Boot 后端
-    └── src/main/java/com/learning/backend/
-        ├── controller/       # REST 控制器
-        ├── service/          # 业务逻辑
-        ├── repository/       # JPA Repository
-        ├── entity/           # 实体
-        ├── dto/              # 请求/响应对象
-        ├── config/           # CORS、初始化数据
-        └── exception/        # 全局异常处理
+## 启动
+
+### 1. 准备 MySQL
+
+本机已检测到 MySQL 服务时，在 `backend/.env` 填入你的账号密码，例如：
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=你的密码
+DB_NAME=nest_learning
 ```
 
-## 环境要求
+然后手动建库（任一客户端执行）：
 
-- Node.js 18+
-- JDK 17+
-- Maven 3.9+（或 IDE 内置 Maven）
+```sql
+CREATE DATABASE IF NOT EXISTS nest_learning DEFAULT CHARACTER SET utf8mb4;
+```
 
-> 当前环境若未安装 JDK / Maven，请先安装后再启动后端。
+若已安装 Docker Desktop，也可用：
 
-## 启动方式
+```bash
+docker compose up -d
+```
 
-### 1. 启动后端（端口 8080）
+默认账号见 `docker-compose.yml`（`nest` / `nest123`）。
+
+可用脚本探测并初始化（需密码匹配）：
+
+```bash
+npm run init:db
+```
+
+### 2. 后端
 
 ```bash
 cd backend
-mvn spring-boot:run
+npm install
+npm run start:dev
 ```
 
-启动后可访问：
+- API：http://localhost:3000/api  
+- Swagger：http://localhost:3000/docs  
 
-- API 健康检查：http://localhost:8080/api/health
-- Swagger UI：http://localhost:8080/swagger-ui.html
-- H2 Console：http://localhost:8080/h2-console  
-  （JDBC URL: `jdbc:h2:mem:learningdb`，用户名 `sa`，密码为空）
-
-### 2. 启动前端（端口 5173）
+### 3. 前端
 
 ```bash
 cd frontend
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
-浏览器打开：http://localhost:5173
+打开：http://localhost:5173  
 
-前端通过 Vite 代理把 `/api/*` 转发到 `http://localhost:8080`，同时后端已配置 CORS，允许 `localhost:5173` 跨域访问。
+## 推荐学习路径
 
-## API 一览
+1. 首页「能做什么」看能力地图  
+2. 「分层架构」理解请求怎么走到 MySQL  
+3. 「鉴权 JWT」注册账号  
+4. 「CRUD / 关联 / 软删」写文章、打标签、删除  
+5. 「事务批量」「文件上传」补齐常见后端场景  
+6. 打开 Swagger 对照接口定义  
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/api/health` | 健康检查 |
-| GET | `/api/todos` | 待办列表 |
-| GET | `/api/todos/{id}` | 待办详情 |
-| POST | `/api/todos` | 新建待办 |
-| PUT | `/api/todos/{id}` | 更新待办 |
-| DELETE | `/api/todos/{id}` | 删除待办 |
+## 目录
 
-统一响应格式：
-
-```json
-{
-  "code": 200,
-  "message": "success",
-  "data": {},
-  "timestamp": "2026-08-05T13:00:00"
-}
+```
+learning project/
+├── docker-compose.yml
+├── backend/          # NestJS API
+└── frontend/         # Vue3 学习台
 ```
 
-## 后续可扩展方向
+## 说明
 
-- 接入 MySQL / PostgreSQL，替换 H2
-- Spring Security + JWT 鉴权
-- 前端状态管理（Zustand / Redux）
-- Docker Compose 一键启动
-- 单元测试 / 集成测试
+- `synchronize: true` 仅适合学习（自动建表）。上线请改 migration。  
+- JWT Secret、数据库密码见 `backend/.env`，勿提交真实生产密钥。  

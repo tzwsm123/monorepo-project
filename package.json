@@ -1,0 +1,9 @@
+{
+  "name": "nest-learning-lab",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "init:db": "node backend/scripts/init-db.js"
+  }
+}
